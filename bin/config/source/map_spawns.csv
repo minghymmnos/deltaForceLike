@@ -1,0 +1,9 @@
+﻿map_id,spawn_id,type,ref_id,x,y,quantity
+map_001,map_001_spawn_01,outdoor,itm_0694,0,0,1
+map_001,map_001_spawn_02,outdoor,itm_0693,0,1,1
+map_001,map_001_spawn_03,outdoor,itm_0691,1,2,1
+map_001,map_001_spawn_04,container,loot_container_001,3,2,1
+map_001,map_001_spawn_05,container,loot_container_002,6,5,1
+map_001,map_001_spawn_06,container,loot_container_003,6,6,1
+map_001,map_001_spawn_07,container,loot_container_004,3,3,1
+map_001,map_001_spawn_08,container,loot_container_005,10,6,1

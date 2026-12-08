@@ -1,0 +1,12 @@
+{
+  "name": "grid-inventory-refactor",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node serve.js",
+    "config:build": "node tools/build-config.js",
+    "config:check": "node tools/build-config.js --check",
+    "standalone:build": "node tools/build-standalone.js",
+    "test:core": "node --experimental-vm-modules tests/core-check.cjs"
+  }
+}

@@ -1,0 +1,21 @@
+# ============ 图片素材（1.2G，本地资源，不上传）============
+/pic/
+
+# ============ WorkBuddy 工具内部数据 ============
+.workbuddy/
+
+# ============ 构建产物（可由 config/source 源表重新生成）============
+# 生成命令：在 bin/ 下执行 npm run config:build 与 npm run standalone:build
+bin/config/generated/
+bin/index-standalone.html
+
+# ============ 临时文件 / 备份 / 系统文件 ============
+*.tmp
+*.temp
+*.log
+*.bak
+*.part
+~$*
+Thumbs.db
+Desktop.ini
+.DS_Store

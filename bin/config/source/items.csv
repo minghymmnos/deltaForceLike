@@ -1,0 +1,11 @@
+﻿item_id,name_key,category,rarity,value,weight,shape_id,rule_id,asset_id,utility
+itm_0687,item.0687,craft_collectible,mythic,1000000,0.1,shape_3x3,rule_all,asset_0687,1
+itm_0688,item.0688,craft_collectible,mythic,500000,0.1,shape_2x2,rule_all,asset_0688,1
+itm_0690,item.0690,craft_collectible,mythic,3000000,0.1,shape_3x3,rule_all,asset_0690,1
+itm_0691,item.0691,craft_collectible,legendary,100000,0.1,shape_1x2,rule_all,asset_0691,1
+itm_0692,item.0692,craft_collectible,rare,10000,0.1,shape_1x2,rule_all,asset_0692,1
+itm_0693,item.0693,craft_collectible,mythic,200000,0.1,shape_1x1,rule_all,asset_0693,1
+itm_0694,item.0694,craft_collectible,mythic,3000000,0.1,shape_3x4,rule_all,asset_0694,1
+itm_0695,item.0695,craft_collectible,legendary,10000,0.1,shape_1x1,rule_all,asset_0695,1
+itm_1222,item.1222,craft_collectible,prismatic,1000,0.1,shape_1x2,rule_all,asset_1222,1
+itm_1226,item.1226,craft_collectible,prismatic,1000,0.1,shape_1x2,rule_all,asset_1226,1

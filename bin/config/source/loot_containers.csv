@@ -1,0 +1,6 @@
+﻿container_id,name,asset_uri,width,height,min_rolls,max_rolls
+loot_container_001,大保险1,../pic/容器/保险箱.png,7,5,2,4
+loot_container_002,电脑1,../pic/容器/电脑.png,7,5,2,4
+loot_container_003,航空箱1,../pic/容器/航空储物箱.png,7,5,2,4
+loot_container_004,旅行包1,../pic/容器/旅行包.png,7,5,2,4
+loot_container_005,鸟窝1,../pic/容器/鸟窝.png,7,5,2,4

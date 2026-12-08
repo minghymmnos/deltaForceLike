@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "game-config.schema.json",
+  "title": "Grid Inventory Runtime Config 1.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "meta",
+    "items",
+    "shapes",
+    "rules",
+    "assets",
+    "containers",
+    "lootContainers",
+    "maps",
+    "defaultMapId",
+    "defaults",
+    "localization",
+    "initialInventory"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["schemaVersion", "contentVersion", "generatedAt", "sourceItemCount"],
+      "properties": {
+        "schemaVersion": { "const": "1.1.0" },
+        "contentVersion": { "type": "string", "minLength": 1 },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "sourceItemCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "items": { "type": "object", "additionalProperties": { "$ref": "#/$defs/item" } },
+    "shapes": { "type": "object" },
+    "rules": { "type": "object" },
+    "assets": { "type": "object" },
+    "containers": { "type": "object" },
+    "lootContainers": { "type": "object", "additionalProperties": { "$ref": "#/$defs/lootContainer" } },
+    "maps": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/map" } },
+    "defaultMapId": { "type": "string", "minLength": 1 },
+    "defaults": {
+      "type": "object",
+      "required": ["pockets", "rig", "backpack", "safe"],
+      "additionalProperties": { "type": "string" }
+    },
+    "localization": { "type": "object", "additionalProperties": { "type": "string" } },
+    "initialInventory": { "type": "array", "items": { "$ref": "#/$defs/inventoryInstance" } }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "required": ["id", "nameKey", "category", "rarity", "value", "weight", "shapeId", "ruleId", "assetId", "utility"]
+    },
+    "lootEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["itemId", "weight", "minQuantity", "maxQuantity"],
+      "properties": {
+        "itemId": { "type": "string", "minLength": 1 },
+        "weight": { "type": "number", "exclusiveMinimum": 0 },
+        "minQuantity": { "type": "integer", "minimum": 1 },
+        "maxQuantity": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "lootContainer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "assetUri", "width", "height", "minRolls", "maxRolls", "loot"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "assetUri": { "type": "string", "minLength": 1 },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "minRolls": { "type": "integer", "minimum": 0 },
+        "maxRolls": { "type": "integer", "minimum": 0 },
+        "loot": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/lootEntry" } }
+      }
+    },
+    "spawn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "refId", "x", "y", "quantity"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["outdoor", "container"] },
+        "refId": { "type": "string", "minLength": 1 },
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 },
+        "quantity": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "width", "height", "spawns"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "width": { "type": "integer", "minimum": 4 },
+        "height": { "type": "integer", "minimum": 4 },
+        "spawns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/spawn" } }
+      }
+    },
+    "inventoryInstance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["itemId", "containerId", "x", "y", "rotation"],
+      "properties": {
+        "itemId": { "type": "string", "minLength": 1 },
+        "containerId": { "type": "string", "minLength": 1 },
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 },
+        "rotation": { "type": "integer", "minimum": 0, "maximum": 3 }
+      }
+    }
+  }
+}

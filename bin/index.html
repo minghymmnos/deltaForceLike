@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>黑区理包终端 / 重构验证版</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.2 6.5L3 16m0 0v5m0-5h5M3 12A9 9 0 0 1 18.2 5.5L21 8m0 0V3m0 5h-5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m5 5v6m4-6v6"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="m15 4 5 5L8 21l-5-5L15 4Z"/><path d="m6 4 1-3 1 3 3 1-3 1-1 3-1-3-3-1 3-1ZM19 15l.7-2 .8 2 2 .7-2 .8-.8 2-.7-2-2-.8 2-.7Z"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3m11-9h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-mark">BZ</div>
+      <div>
+        <p class="eyebrow" id="build-version">SCHEMA —</p>
+        <h1>黑区理包终端</h1>
+        <span class="build-status" id="build-status">正在载入</span>
+      </div>
+    </div>
+    <div class="raid-strip">
+      <div><span>区域</span><strong id="region-name">—</strong></div>
+      <div><span>剩余时间</span><strong id="raid-timer">18:42</strong></div>
+      <div class="danger"><span>威胁等级</span><strong>高危</strong></div>
+    </div>
+    <button id="extract-button" class="cut-action extract-action">
+      <svg><use href="#i-exit"></use></svg>
+      撤离结算
+    </button>
+  </header>
+
+  <div class="workspace">
+    <aside class="panel intel-panel">
+      <div class="operator-card">
+        <div class="operator-portrait" aria-label="干员剪影"><span>07</span></div>
+        <div>
+          <p class="eyebrow">OPERATOR</p>
+          <h2>露娜 / 侦察</h2>
+          <p class="muted">负重状态正常</p>
+        </div>
+      </div>
+
+      <section class="value-readout">
+        <p class="section-label">当前携行</p>
+        <strong id="total-value">¥0</strong>
+        <div class="value-meta">
+          <span>保险<b id="safe-value">¥0</b></span>
+          <span>占用<b id="used-cells">0 / 0</b></span>
+        </div>
+      </section>
+
+      <section class="equipment-section">
+        <div class="section-heading">
+          <p class="section-label">装备配置</p>
+          <span class="status-dot">已装备</span>
+        </div>
+        <label class="select-label">胸挂<select id="rig-select"></select></label>
+        <label class="select-label">背包<select id="backpack-select"></select></label>
+        <label class="select-label">安全箱<select id="safe-select"></select></label>
+        <div class="gear-cost"><span>装备价值</span><strong id="gear-cost">¥0</strong></div>
+      </section>
+
+      <section class="rules-section">
+        <div class="section-heading">
+          <p class="section-label">整理规则</p>
+          <span class="rule-unit">价值 / 格</span>
+        </div>
+        <label class="rule-row">安全箱阈值
+          <input id="secure-threshold" type="number" min="0" step="10000" value="100000">
+        </label>
+        <label class="toggle-row">
+          <span>异形物资</span>
+          <input id="irregular-toggle" type="checkbox">
+          <i class="toggle"></i>
+        </label>
+      </section>
+
+      <section class="legend-section">
+        <p class="section-label">物资稀有度</p>
+        <div class="rarity-legend">
+          <span><i style="--legend:#9ba59f"></i>1级</span>
+          <span><i style="--legend:#55c878"></i>2级</span>
+          <span><i style="--legend:#4ca8df"></i>3级</span>
+          <span><i style="--legend:#b36bf2"></i>4级</span>
+          <span><i style="--legend:#f2b84b"></i>5级</span>
+          <span><i style="--legend:#eb625d"></i>6级</span>
+          <span><i class="prismatic-swatch"></i>7级</span>
+        </div>
+      </section>
+    </aside>
+
+    <main class="panel inventory-panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">CARRIED CONTAINERS</p>
+          <h2>携行矩阵</h2>
+        </div>
+        <div class="toolbar">
+          <button id="rotate-button" class="icon-action" title="旋转选中物资"><svg><use href="#i-rotate"></use></svg></button>
+          <button id="drop-button" class="icon-action danger-action" title="将选中物资放到地面"><svg><use href="#i-trash"></use></svg></button>
+        </div>
+      </div>
+      <div id="selection-bar" class="selection-bar">选择物资查看详情</div>
+      <div id="container-stack" class="container-stack"></div>
+      <div class="optimizer-dock">
+        <div class="optimizer-copy">
+          <span>SMART PACK / 多轮装箱</span>
+          <strong>综合当前携行与地面物资重新规划</strong>
+          <small>优先满足安全箱阈值，并最大化撤离价值</small>
+        </div>
+        <button id="optimize-button" class="cut-action optimize-action">
+          <svg><use href="#i-wand"></use></svg>
+          一键最优整理
+        </button>
+      </div>
+    </main>
+
+    <aside class="panel ground-panel world-panel">
+      <section class="map-section">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">TACTICAL MAP</p>
+            <h2>搜索区域</h2>
+          </div>
+          <button id="reset-button" class="icon-action" title="刷新本局地图" aria-label="刷新本局地图"><svg><use href="#i-refresh"></use></svg></button>
+        </div>
+        <label class="map-select-label">当前地图<select id="map-select"></select></label>
+        <div id="map-board" class="map-board" aria-label="资源点地图"></div>
+        <div id="map-summary" class="map-summary">请选择搜索点</div>
+      </section>
+      <section class="loot-source-section">
+        <div class="loot-source-heading">
+          <div>
+            <p class="eyebrow">ACTIVE LOOT SOURCE</p>
+            <h3 id="loot-source-title">未选择搜索点</h3>
+          </div>
+          <span id="loot-source-state" class="source-state">等待选择</span>
+        </div>
+        <button id="open-container-button" class="search-container-action" type="button" hidden>
+          <svg><use href="#i-search"></use></svg><span>搜索容器</span>
+        </button>
+        <div id="ground-summary" class="ground-summary">0 件物资</div>
+        <div class="ground-scroll"><div id="ground-grid" class="ground-grid"></div></div>
+        <p id="field-tip" class="field-tip">在地图上选择露天物资或搜索容器。</p>
+      </section>
+    </aside>
+  </div>
+
+  <dialog id="result-dialog" class="result-dialog">
+    <div class="result-heading">
+      <div>
+        <p class="eyebrow">EXTRACTION REPORT</p>
+        <h2>撤离结算</h2>
+      </div>
+      <button id="dialog-close" class="icon-action" title="关闭" aria-label="关闭结算">×</button>
+    </div>
+    <div class="result-status"><i></i><span>撤离成功</span></div>
+    <div class="result-grid">
+      <div><span>携行物资</span><strong id="result-total">¥0</strong></div>
+      <div><span>安全箱保障</span><strong id="result-secure">¥0</strong></div>
+      <div><span>撤离净收益</span><strong id="result-net">¥0</strong></div>
+      <div><span>空间利用率</span><strong id="result-space">0%</strong></div>
+    </div>
+    <div class="result-grade"><span>本局评级</span><strong id="result-grade">B</strong></div>
+    <button id="continue-button" class="result-continue">返回整备</button>
+  </dialog>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="./config/generated/config-bundle.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

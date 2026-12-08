@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>物资配置台</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11Z"/><path d="M3 10h18"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0 5 5m-5-5L7 9M4 20h16"/></symbol>
+    <symbol id="icon-save" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H4V3h1Z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M5.5 15a8 8 0 1 0 1-8.5L4 10"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+  </svg>
+
+  <header class="app-header">
+    <div class="product-mark" aria-hidden="true">CT</div>
+    <div class="product-title">
+      <p>CONTENT PIPELINE</p>
+      <h1>物资配置台</h1>
+    </div>
+    <label class="project-name-field">
+      <span>项目名称</span>
+      <input id="project-name" type="text" value="物资配置" autocomplete="off">
+    </label>
+    <div class="save-state" id="save-state"><i></i><span>本地草稿已同步</span></div>
+    <div class="header-actions">
+      <button id="load-project" class="button button-quiet" type="button" title="载入之前保存的项目 JSON">
+        <svg><use href="#icon-upload"></use></svg><span>载入项目</span>
+      </button>
+      <button id="save-project" class="button button-quiet" type="button" title="保存可继续编辑的项目 JSON">
+        <svg><use href="#icon-save"></use></svg><span>保存项目</span>
+      </button>
+      <button id="export-config" class="button button-primary" type="button">
+        <svg><use href="#icon-download"></use></svg><span>导出配置</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="config-tabs" aria-label="配置功能分页">
+    <button class="active" type="button" data-config-page="items">物资配置</button>
+    <button type="button" data-config-page="containers">搜索容器</button>
+    <button type="button" data-config-page="maps">地图刷新</button>
+  </nav>
+
+  <main id="items-page" class="workspace config-page">
+    <aside class="asset-panel" aria-label="素材队列">
+      <section class="source-section">
+        <div class="section-kicker">SOURCE ASSETS</div>
+        <div class="section-title-row">
+          <h2>素材队列</h2>
+          <span id="source-count" class="count-badge">0</span>
+        </div>
+        <button id="choose-folder" class="folder-button" type="button">
+          <svg><use href="#icon-folder"></use></svg>
+          <span><strong>选择图片素材目录</strong><small id="folder-name">支持 PNG、JPG、WEBP</small></span>
+        </button>
+        <input id="folder-input" type="file" accept="image/*" webkitdirectory multiple hidden>
+        <input id="project-input" type="file" accept="application/json,.json" hidden>
+        <label class="field compact-field">
+          <span>素材引用前缀</span>
+          <input id="asset-prefix" type="text" value="../pic/原版物资/" spellcheck="false">
+        </label>
+      </section>
+
+      <section class="queue-tools">
+        <label class="search-box">
+          <svg><use href="#icon-search"></use></svg>
+          <input id="asset-search" type="search" placeholder="搜索名称、ID 或文件名">
+        </label>
+        <select id="asset-filter" aria-label="筛选素材状态">
+          <option value="all">全部素材</option>
+          <option value="enabled">已加入导出</option>
+          <option value="disabled">未加入导出</option>
+          <option value="errors">存在问题</option>
+          <option value="unreviewed">待确认</option>
+        </select>
+      </section>
+
+      <div class="queue-summary">
+        <span><b id="enabled-count">0</b> 项已加入</span>
+        <button id="toggle-visible" type="button">加入当前页</button>
+      </div>
+
+      <div id="asset-list" class="asset-list" role="listbox" aria-label="图片素材列表"></div>
+
+      <nav class="pagination" aria-label="素材分页">
+        <button id="page-prev" class="icon-button" type="button" title="上一页"><svg><use href="#icon-chevron-left"></use></svg></button>
+        <span id="page-status">0 / 0</span>
+        <button id="page-next" class="icon-button" type="button" title="下一页"><svg><use href="#icon-chevron-right"></use></svg></button>
+      </nav>
+    </aside>
+
+    <section class="editor-panel" aria-label="物品属性编辑">
+      <div id="empty-editor" class="empty-state">
+        <div class="empty-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <p>ITEM DEFINITION</p>
+        <h2>从素材目录开始配置</h2>
+        <span>选择图片目录后，工具会为每张图片建立独立草稿。只有勾选“加入导出”的物品会进入配置表。</span>
+        <button id="empty-choose-folder" class="button button-primary" type="button">
+          <svg><use href="#icon-folder"></use></svg><span>选择素材目录</span>
+        </button>
+      </div>
+
+      <div id="item-editor" class="item-editor" hidden>
+        <div class="editor-heading">
+          <div>
+            <p class="section-kicker">ITEM DEFINITION</p>
+            <h2 id="editor-title">未命名物资</h2>
+            <span id="editor-path">—</span>
+          </div>
+          <label class="export-toggle">
+            <input id="item-enabled" type="checkbox">
+            <span><b>加入导出</b><small>关闭后保留草稿但不生成配置</small></span>
+            <i></i>
+          </label>
+        </div>
+
+        <div class="identity-band">
+          <div class="asset-preview" id="asset-preview">
+            <img id="preview-image" alt="物品图片预览">
+            <div id="preview-fallback">NO IMAGE</div>
+            <span id="preview-size">—</span>
+          </div>
+          <div class="identity-fields">
+            <label class="field field-wide">
+              <span>显示名称 <em>必填</em></span>
+              <input id="item-name" data-bind="name" type="text" autocomplete="off">
+            </label>
+            <div class="field-grid columns-2">
+              <label class="field">
+                <span>物品 ID <em>唯一</em></span>
+                <input id="item-id" data-bind="itemId" type="text" spellcheck="false">
+              </label>
+              <label class="field">
+                <span>分类</span>
+                <select id="item-category" data-bind="category"></select>
+              </label>
+            </div>
+            <div class="field-grid columns-2">
+              <label class="field">
+                <span>稀有度</span>
+                <select id="item-rarity" data-bind="rarity"></select>
+              </label>
+              <div class="field info-field"><span>刷新配置</span><small>露天数量与容器掉落改在“地图刷新”页面配置</small></div>
+            </div>
+          </div>
+        </div>
+
+        <section class="editor-section">
+          <div class="editor-section-heading">
+            <div><p class="section-kicker">ECONOMY</p><h3>经济与携行属性</h3></div>
+            <span>整理算法会综合总价值、占格和实用性</span>
+          </div>
+          <div class="field-grid columns-3">
+            <label class="field metric-field">
+              <span>总价值</span>
+              <div><b>¥</b><input id="item-value" data-bind="value" data-number="number" type="number" min="0" step="100"></div>
+              <small id="density-readout">单格价值 ¥0</small>
+            </label>
+            <label class="field metric-field">
+              <span>重量</span>
+              <div><input id="item-weight" data-bind="weight" data-number="number" type="number" min="0" step="0.05"><b>kg</b></div>
+              <small>用于负重系统</small>
+            </label>
+            <label class="field metric-field">
+              <span>实用性</span>
+              <div><input id="item-utility" data-bind="utility" data-number="number" type="number" min="0" step="1"><b>分</b></div>
+              <small>作为整理次级权重</small>
+            </label>
+          </div>
+        </section>
+
+        <section class="editor-section advanced-section">
+          <details>
+            <summary><span>高级标识与资源映射</span><small>通常保持自动生成即可</small></summary>
+            <div class="field-grid columns-2 advanced-grid">
+              <label class="field">
+                <span>名称键 name_key</span>
+                <input id="item-name-key" data-bind="nameKey" type="text" spellcheck="false">
+              </label>
+              <label class="field">
+                <span>资源 ID asset_id</span>
+                <input id="item-asset-id" data-bind="assetId" type="text" spellcheck="false">
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <div id="item-errors" class="item-errors" hidden></div>
+      </div>
+    </section>
+
+    <aside class="rules-panel" aria-label="形状与放置规则">
+      <div id="empty-rules" class="rules-empty">
+        <svg><use href="#icon-info"></use></svg>
+        <p>选择一个素材后配置占格形状和容器规则。</p>
+      </div>
+
+      <div id="rules-editor" hidden>
+        <section class="rule-section shape-section">
+          <div class="section-kicker">GRID SHAPE</div>
+          <div class="section-title-row">
+            <h2>占格形状</h2>
+            <strong id="shape-area">1 格</strong>
+          </div>
+          <div id="shape-presets" class="preset-strip" aria-label="形状预设"></div>
+          <div class="shape-workbench">
+            <div id="shape-grid" class="shape-grid" aria-label="点击编辑物品占格形状"></div>
+            <div class="shape-controls">
+              <label><span>宽</span><input id="shape-width" type="number" min="1" max="6" step="1"></label>
+              <label><span>高</span><input id="shape-height" type="number" min="1" max="6" step="1"></label>
+              <label class="rotate-rule"><input id="shape-rotate" type="checkbox"><span>允许旋转</span></label>
+            </div>
+          </div>
+          <p id="rotation-hint" class="inline-hint">正方形旋转后占格不变，导出时将自动关闭旋转。</p>
+          <label class="field id-field">
+            <span>形状 ID</span>
+            <input id="shape-id" type="text" spellcheck="false">
+          </label>
+        </section>
+
+        <section class="rule-section placement-section">
+          <div class="section-kicker">PLACEMENT RULE</div>
+          <div class="section-title-row"><h2>可放位置</h2></div>
+          <div id="rule-presets" class="rule-presets"></div>
+          <div class="container-options">
+            <label><input data-rule="pockets" type="checkbox"><span><b>口袋</b><small>随身快速栏</small></span></label>
+            <label><input data-rule="rig" type="checkbox"><span><b>胸挂</b><small>分区携行空间</small></span></label>
+            <label><input data-rule="backpack" type="checkbox"><span><b>背包</b><small>主要储物空间</small></span></label>
+            <label><input data-rule="safe" type="checkbox"><span><b>安全箱</b><small>撤离失败仍保留</small></span></label>
+          </div>
+          <label class="field id-field">
+            <span>规则 ID</span>
+            <input id="rule-id" type="text" spellcheck="false">
+          </label>
+        </section>
+
+        <section class="rule-section validation-section">
+          <div class="section-kicker">VALIDATION</div>
+          <div id="validation-state" class="validation-state valid">
+            <svg><use href="#icon-check"></use></svg>
+            <div><b>当前物品可导出</b><small>所有必填字段和引用均有效</small></div>
+          </div>
+          <button id="reset-item" class="button button-danger" type="button">
+            <svg><use href="#icon-reset"></use></svg><span>重置当前配置</span>
+          </button>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <section id="containers-page" class="management-page config-page" hidden>
+    <aside class="management-list-panel">
+      <div class="management-heading"><div><p class="section-kicker">LOOT CONTAINERS</p><h2>搜索容器</h2></div><button id="add-loot-container" class="button button-primary" type="button">新增容器</button></div>
+      <div id="loot-container-list" class="management-list"></div>
+    </aside>
+    <main class="management-editor">
+      <div id="container-empty" class="management-empty">新增或选择一个搜索容器进行配置</div>
+      <div id="container-editor" hidden>
+        <div class="management-heading"><div><p class="section-kicker">CONTAINER DEFINITION</p><h2 id="container-editor-title">搜索容器</h2></div><button id="delete-loot-container" class="button button-danger" type="button">删除</button></div>
+        <div class="container-config-grid">
+          <div class="container-asset-preview"><img id="container-preview-image" alt="搜索容器图片"><span>开启前仅显示该外观</span></div>
+          <div class="field-grid columns-2">
+            <label class="field"><span>显示名称</span><input data-container-bind="name" type="text"></label>
+            <label class="field"><span>容器 ID</span><input data-container-bind="id" type="text" spellcheck="false"></label>
+            <label class="field field-wide"><span>图片路径</span><input data-container-bind="assetUri" type="text" spellcheck="false"></label>
+            <button id="choose-container-image" class="button button-quiet" type="button"><svg><use href="#icon-folder"></use></svg>选择容器图片</button>
+            <input id="container-image-input" type="file" accept="image/*" hidden>
+          </div>
+        </div>
+        <section class="management-block">
+          <div class="management-heading"><div><p class="section-kicker">FIXED GRID</p><h3>内部固定空间</h3></div><span>容器不会无限延伸</span></div>
+          <div class="field-grid columns-4">
+            <label class="field"><span>宽度</span><input data-container-bind="width" data-number="integer" type="number" min="4" max="12"></label>
+            <label class="field"><span>高度</span><input data-container-bind="height" data-number="integer" type="number" min="3" max="10"></label>
+            <label class="field"><span>最少抽取</span><input data-container-bind="minRolls" data-number="integer" type="number" min="0"></label>
+            <label class="field"><span>最多抽取</span><input data-container-bind="maxRolls" data-number="integer" type="number" min="0"></label>
+          </div>
+          <div id="container-grid-preview" class="container-grid-preview"></div>
+        </section>
+        <section class="management-block">
+          <div class="management-heading"><div><p class="section-kicker">LOOT TABLE</p><h3>可能开出的物资</h3></div><button id="add-loot-row" class="button button-quiet" type="button">添加物资</button></div>
+          <div class="table-scroll"><table class="config-table"><thead><tr><th>物资</th><th>概率权重</th><th>最少</th><th>最多</th><th></th></tr></thead><tbody id="container-loot-body"></tbody></table></div>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <section id="maps-page" class="management-page config-page" hidden>
+    <aside class="management-list-panel">
+      <div class="management-heading"><div><p class="section-kicker">GAME MAPS</p><h2>地图配置</h2></div><button id="add-map" class="button button-primary" type="button">新增地图</button></div>
+      <div id="map-config-list" class="management-list"></div>
+    </aside>
+    <main class="management-editor">
+      <div id="map-empty" class="management-empty">新增或选择一张地图进行配置</div>
+      <div id="map-editor" hidden>
+        <div class="management-heading"><div><p class="section-kicker">MAP DEFINITION</p><h2 id="map-editor-title">游戏地图</h2></div><button id="delete-map" class="button button-danger" type="button">删除</button></div>
+        <div class="field-grid columns-4 map-fields">
+          <label class="field"><span>地图名称</span><input data-map-bind="name" type="text"></label>
+          <label class="field"><span>地图 ID</span><input data-map-bind="id" type="text" spellcheck="false"></label>
+          <label class="field"><span>宽度</span><input data-map-bind="width" data-number="integer" type="number" min="4" max="30"></label>
+          <label class="field"><span>高度</span><input data-map-bind="height" data-number="integer" type="number" min="4" max="20"></label>
+          <label class="default-map-toggle"><input data-map-bind="isDefault" type="checkbox"><span>设为默认地图</span></label>
+        </div>
+        <section class="management-block">
+          <div class="management-heading"><div><p class="section-kicker">SPAWN PREVIEW</p><h3>刷新点预览</h3></div><span>坐标以左上角为 0,0</span></div>
+          <div id="map-config-preview" class="map-config-preview"></div>
+        </section>
+        <section class="management-block">
+          <div class="management-heading"><div><p class="section-kicker">SPAWN TABLE</p><h3>露天资源点与容器位置</h3></div><button id="add-map-spawn" class="button button-quiet" type="button">添加刷新点</button></div>
+          <div class="table-scroll"><table class="config-table map-spawn-table"><thead><tr><th>刷新点 ID</th><th>类型</th><th>引用资源</th><th>X</th><th>Y</th><th>数量</th><th></th></tr></thead><tbody id="map-spawn-body"></tbody></table></div>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <footer class="status-bar">
+    <span id="project-summary">等待选择素材目录</span>
+    <span>离线工具 · 数据仅保存在本机浏览器</span>
+  </footer>
+
+  <dialog id="export-validation-dialog" class="export-validation-dialog">
+    <div class="validation-dialog-heading">
+      <div><p class="section-kicker">EXPORT CHECK</p><h2>导出前需要处理</h2></div>
+      <button id="export-validation-close" class="icon-button" type="button" title="关闭" aria-label="关闭">×</button>
+    </div>
+    <p class="validation-dialog-summary">以下问题会导致游戏配置无法构建。修改后再次点击“导出配置”。</p>
+    <ol id="export-validation-list" class="export-validation-list"></ol>
+    <button id="export-validation-confirm" class="button button-primary" type="button">返回继续配置</button>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./core.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
